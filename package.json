@@ -1,6 +1,6 @@
 {
   "name": "putil-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "一个基于装饰器的可扩展CLI命令行工具，支持动态命令发现和自动注册",
   "main": "dist/index.js",
