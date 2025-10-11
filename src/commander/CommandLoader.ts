@@ -1,41 +1,63 @@
-import { readdirSync } from 'fs';
-import { join, dirname } from 'path';
+import fs from 'fs';
+import ora from 'ora';
+import path from 'path';
 import { fileURLToPath } from 'url';
 
+// 获取当前文件的目录路径
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 /**
- * @author Popo
- * @date 2025/10/02
- * @description 动态加载所有命令文件
+ * 命令模块加载器
+ * 负责动态加载所有命令模块
  */
 export class CommandLoader {
+    /**
+     * 递归获取目录下所有.ts或.js文件
+     * @param dir 目录路径
+     * @returns 文件路径数组
+     */
+    private static getCommandFiles(dir: string): string[] {
+        let results: string[] = [];
+        const list = fs.readdirSync(dir);
+        
+        list.forEach((file) => {
+            file = path.resolve(dir, file);
+            const stat = fs.statSync(file);
+            if (stat && stat.isDirectory()) {
+                results = [...results, ...this.getCommandFiles(file)];
+            } else if ((file.endsWith('.ts') && !file.endsWith('.d.ts') && !file.endsWith('index.ts')) || 
+                       (file.endsWith('.js') && !file.endsWith('index.js'))) {
+                results.push(file);
+            }
+        });
+        
+        return results;
+    }
+
     /**
      * 自动加载所有命令文件
      */
     public static async loadAllCommands(): Promise<void> {
-        const __filename = fileURLToPath(import.meta.url);
-        const __dirname = dirname(__filename);
-        const commandsDir = join(__dirname, './commands');
-        
         try {
-            const files = readdirSync(commandsDir);
+            const srcCommandsDir = path.join(__dirname, '../commands');
+            const distCommandsDir = path.join(__dirname, '../../dist/src/commands');
+            const commandsDir = fs.existsSync(distCommandsDir) ? distCommandsDir : srcCommandsDir;
+            const commandFiles = this.getCommandFiles(commandsDir);
             
-            // 过滤出所有的 Command.js 文件（除了 BaseCommand.js 和 index.js）
-            const commandFiles = files.filter(file => 
-                file.endsWith('Command.js') && 
-                file !== 'BaseCommand.js' && 
-                file !== 'index.js'
-            );
-            
-            // 动态导入所有命令文件
-            const importPromises = commandFiles.map(file => {
-                const modulePath = `./commands/${file}`;
-                return import(modulePath);
+            const importPromises = commandFiles.map(async (file) => {
+                try {
+                    const relativePath = path.relative(__dirname, file).replace(/\\/g, '/').replace('.ts', '.js');
+                    const modulePath = `./${relativePath}`;
+                    await import(modulePath);
+                } catch (error) {
+                    console.error(`Error loading command file: ${file}`);
+                }
             });
             
             await Promise.all(importPromises);
-            console.log(`已自动加载 ${commandFiles.length} 个命令文件:`, commandFiles);
         } catch (error) {
-            console.error('加载命令文件时出错:', error);
+            console.error(error);
         }
     }
 }

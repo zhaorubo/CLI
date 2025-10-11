@@ -3,16 +3,13 @@
   "version": "1.0.1",
   "type": "module",
   "description": "一个基于装饰器的可扩展CLI命令行工具，支持动态命令发现和自动注册",
-  "main": "dist/index.js",
+  "main": "dist/src/index.js",
   "bin": {
-    "pl": "dist/index.js"
+    "pl": "dist/src/index.js"
   },
   "scripts": {
     "build": "tsc",
-    "dev": "tsc && npm link",
-    "clean": "rimraf dist",
-    "prepublishOnly": "npm run clean && npm run build",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsc && npm link"
   },
   "files": [
     "dist/**/*",
@@ -38,14 +35,16 @@
   "devDependencies": {
     "@types/inquirer": "^9.0.9",
     "@types/node": "^24.6.1",
+    "rimraf": "^5.0.0",
     "rollup": "^4.52.3",
     "rollup-plugin-terser": "^7.0.2",
     "rollup-plugin-typescript2": "^0.36.0",
-    "typescript": "^5.9.3",
-    "rimraf": "^5.0.0"
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   },
   "dependencies": {
     "commander": "^14.0.1",
-    "inquirer": "^12.9.6"
+    "inquirer": "^12.9.6",
+    "ora": "^9.0.0"
   }
 }
