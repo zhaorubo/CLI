@@ -1,5 +1,6 @@
 # Dependencies
 node_modules/
+.qoder/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -60,5 +61,3 @@ jspm_packages/
 
 # Yarn Integrity file
 .yarn-integrity
-
-qoder/
